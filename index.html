@@ -237,4 +237,56 @@ document.getElementById('love-replay').addEventListener('click',function(){locat
 requestAnimationFrame(frame);
 requestAnimationFrame(frame);
 })();
-</script></body></html>
+</script>
+<style>
+/* Audio control only; does not alter the globe or its animation. */
+#bg-music-control{
+  position:fixed;right:22px;bottom:20px;z-index:10000;
+  padding:11px 17px;border:1px solid rgba(255,190,210,.55);
+  border-radius:999px;background:rgba(12,7,13,.72);
+  color:#f7dce7;font:500 12px/1.2 Georgia,serif;
+  letter-spacing:.12em;cursor:pointer;backdrop-filter:blur(8px);
+}
+#bg-music-control:focus-visible{outline:2px solid #f7dce7;outline-offset:4px}
+@media(max-width:600px){#bg-music-control{right:12px;bottom:12px;padding:10px 13px;font-size:11px}}
+</style>
+<audio id="love-background-audio" preload="auto" playsinline>
+  <source src="massive-attack-angel_VdaAgILf.mp3" type="audio/mpeg">
+</audio>
+<button id="bg-music-control" type="button" aria-label="Play background music">♪ PLAY MUSIC</button>
+<script>
+(function(){
+  var audio=document.getElementById('love-background-audio');
+  var button=document.getElementById('bg-music-control');
+  var startAt=140; // 2 minutes 20 seconds
+  function setStart(){
+    try { audio.currentTime=startAt; } catch(e) {}
+  }
+  function updateButton(){
+    button.textContent=audio.paused?'♪ PLAY MUSIC':'♪ MUSIC PLAYING';
+    button.setAttribute('aria-label',audio.paused?'Play background music':'Pause background music');
+  }
+  button.addEventListener('click',function(){
+    if(!audio.paused){audio.pause();updateButton();return;}
+    if(audio.currentTime<startAt || !isFinite(audio.currentTime)) setStart();
+    var attempt=audio.play();
+    if(attempt && typeof attempt.then==='function'){
+      attempt.then(updateButton).catch(function(){button.textContent='♪ TAP TO PLAY';});
+    }else{updateButton();}
+  });
+  audio.addEventListener('play',updateButton);
+  audio.addEventListener('pause',updateButton);
+  audio.addEventListener('ended',function(){button.textContent='♪ PLAY AGAIN';});
+  // Try autoplay from 2:20; browsers (especially iPhone Safari) may require a tap.
+  audio.addEventListener('loadedmetadata',function(){
+    setStart();
+    var attempt=audio.play();
+    if(attempt && typeof attempt.then==='function'){
+      attempt.then(updateButton).catch(function(){button.textContent='♪ TAP TO PLAY';});
+    }
+  },{once:true});
+  updateButton();
+})();
+</script>
+
+</body></html>
